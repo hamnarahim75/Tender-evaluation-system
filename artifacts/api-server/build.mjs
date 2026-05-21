@@ -96,6 +96,8 @@ async function buildAll() {
       "wrangler",
       "zeromq",
       "zeromq-prebuilt",
+      "pdf-parse",
+      "mammoth",
       "playwright",
       "puppeteer",
       "puppeteer-core",

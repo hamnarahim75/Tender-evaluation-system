@@ -8,8 +8,9 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, L
 import { Link } from "wouter";
 import { TenderStatusBadge } from "@/components/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
-import { FileText, Users, CheckCircle, AlertTriangle } from "lucide-react";
+import { FileText, Users, CheckCircle, AlertTriangle, Plus, FileBarChart } from "lucide-react";
 
 export default function Dashboard() {
   const { data: stats, isLoading: statsLoading } = useGetDashboardStats();
@@ -26,9 +27,16 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Platform overview and high-level evaluation metrics.</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Dashboard</h1>
+          <p className="text-muted-foreground mt-1">Platform overview and high-level evaluation metrics.</p>
+        </div>
+        <Link href="/tenders/new">
+          <Button className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white">
+            <Plus className="h-4 w-4" /> New Tender
+          </Button>
+        </Link>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -79,22 +87,36 @@ export default function Dashboard() {
                 {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-12 w-full" />)}
               </div>
             ) : recentTenders?.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">No tenders found</div>
+              <div className="text-center py-8 text-muted-foreground">
+                <FileText className="h-10 w-10 mx-auto mb-3 opacity-30" />
+                <p className="font-medium mb-2">No tenders yet</p>
+                <Link href="/tenders/new">
+                  <Button size="sm" variant="outline" className="gap-1.5"><Plus className="h-3.5 w-3.5" /> Create first tender</Button>
+                </Link>
+              </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {recentTenders?.slice(0, 5).map(tender => (
-                  <div key={tender.id} className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
-                    <div className="space-y-1">
-                      <Link href={`/tenders/${tender.id}`} className="font-medium hover:underline text-foreground">
+                  <div key={tender.id} className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/40 transition-colors">
+                    <div className="space-y-0.5 min-w-0 flex-1 mr-3">
+                      <Link href={`/tenders/${tender.id}`} className="font-medium hover:underline text-foreground text-sm truncate block">
                         {tender.title}
                       </Link>
-                      <div className="text-sm text-muted-foreground flex gap-2">
-                        <span>Ref: {tender.referenceNumber}</span>
+                      <div className="text-xs text-muted-foreground flex gap-2">
+                        <span className="font-mono">{tender.referenceNumber}</span>
                         <span>&bull;</span>
                         <span>{format(new Date(tender.createdAt), 'MMM d, yyyy')}</span>
                       </div>
                     </div>
-                    <TenderStatusBadge status={tender.status} />
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <TenderStatusBadge status={tender.status} />
+                      <Link href={`/tenders/${tender.id}/report`}>
+                        <Button variant="ghost" size="sm" className="gap-1.5 text-xs h-7 px-2 text-muted-foreground hover:text-foreground">
+                          <FileBarChart className="h-3.5 w-3.5" />
+                          Report
+                        </Button>
+                      </Link>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -135,8 +157,8 @@ export default function Dashboard() {
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="flex h-full items-center justify-center text-muted-foreground">
-                  No evaluation data available
+                <div className="flex h-full items-center justify-center text-muted-foreground text-sm text-center px-4">
+                  No evaluation data yet. Create a tender and add bidders to see results here.
                 </div>
               )}
             </div>

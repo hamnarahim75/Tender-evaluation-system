@@ -5,6 +5,7 @@ import tendersRouter from "./tenders";
 import criteriaRouter from "./criteria";
 import biddersRouter from "./bidders";
 import reportsRouter from "./reports";
+import uploadRouter from "./upload";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(tendersRouter);
 router.use(criteriaRouter);
 router.use(biddersRouter);
 router.use(reportsRouter);
+router.use(uploadRouter);
 
 export default router;
