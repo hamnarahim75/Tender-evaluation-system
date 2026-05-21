@@ -1,15 +1,25 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI-Based Tender Evaluation & Eligibility Analysis Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tenders
+    description: Tender management
+  - name: bidders
+    description: Bidder submission management
+  - name: evaluations
+    description: Evaluation results
+  - name: criteria
+    description: Tender eligibility criteria
+  - name: dashboard
+    description: Dashboard and analytics
+
 paths:
   /healthz:
     get:
@@ -24,6 +34,341 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /tenders:
+    get:
+      operationId: listTenders
+      tags: [tenders]
+      summary: List all tenders
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, processing, completed, failed]
+      responses:
+        "200":
+          description: List of tenders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tender"
+    post:
+      operationId: createTender
+      tags: [tenders]
+      summary: Create a new tender
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenderInput"
+      responses:
+        "201":
+          description: Created tender
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tender"
+
+  /tenders/{id}:
+    get:
+      operationId: getTender
+      tags: [tenders]
+      summary: Get a tender by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tender
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tender"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteTender
+      tags: [tenders]
+      summary: Delete a tender
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /tenders/{id}/process:
+    post:
+      operationId: processTender
+      tags: [tenders]
+      summary: Trigger AI extraction of criteria from tender document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Processing started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tender"
+
+  /tenders/{id}/criteria:
+    get:
+      operationId: listTenderCriteria
+      tags: [criteria]
+      summary: List all eligibility criteria for a tender
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of criteria
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Criterion"
+
+  /criteria/{id}:
+    patch:
+      operationId: updateCriterion
+      tags: [criteria]
+      summary: Update a criterion (e.g., correct extracted value)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriterionUpdate"
+      responses:
+        "200":
+          description: Updated criterion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Criterion"
+
+  /tenders/{id}/bidders:
+    get:
+      operationId: listBidders
+      tags: [bidders]
+      summary: List all bidder submissions for a tender
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of bidders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bidder"
+    post:
+      operationId: createBidder
+      tags: [bidders]
+      summary: Add a bidder submission to a tender
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BidderInput"
+      responses:
+        "201":
+          description: Created bidder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bidder"
+
+  /bidders/{id}:
+    get:
+      operationId: getBidder
+      tags: [bidders]
+      summary: Get a bidder submission by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bidder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bidder"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteBidder
+      tags: [bidders]
+      summary: Delete a bidder submission
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /bidders/{id}/evaluate:
+    post:
+      operationId: evaluateBidder
+      tags: [evaluations]
+      summary: Trigger AI evaluation of a bidder against tender criteria
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Evaluation triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bidder"
+
+  /tenders/{id}/evaluate-all:
+    post:
+      operationId: evaluateAllBidders
+      tags: [evaluations]
+      summary: Evaluate all bidders for a tender
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Evaluation triggered for all bidders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tender"
+
+  /bidders/{id}/evaluations:
+    get:
+      operationId: getBidderEvaluations
+      tags: [evaluations]
+      summary: Get all criterion-level evaluations for a bidder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of evaluations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Evaluation"
+
+  /tenders/{id}/report:
+    get:
+      operationId: getTenderReport
+      tags: [tenders]
+      summary: Get full evaluation report for a tender
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Full tender evaluation report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenderReport"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics summary
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-tenders:
+    get:
+      operationId: getRecentTenders
+      tags: [dashboard]
+      summary: Get recently created tenders
+      responses:
+        "200":
+          description: Recent tenders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tender"
+
+  /dashboard/evaluation-summary:
+    get:
+      operationId: getEvaluationSummary
+      tags: [dashboard]
+      summary: Get aggregated evaluation outcome breakdown across all tenders
+      responses:
+        "200":
+          description: Evaluation outcome summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvaluationSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +379,246 @@ components:
       required:
         - status
 
+    Tender:
+      type: object
+      required: [id, title, referenceNumber, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        referenceNumber:
+          type: string
+        description:
+          type: ["string", "null"]
+        department:
+          type: ["string", "null"]
+        documentUrl:
+          type: ["string", "null"]
+        documentText:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+        criteriaCount:
+          type: ["integer", "null"]
+        bidderCount:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TenderInput:
+      type: object
+      required: [title, referenceNumber]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        referenceNumber:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        department:
+          type: string
+        documentUrl:
+          type: string
+        documentText:
+          type: string
+
+    Criterion:
+      type: object
+      required: [id, tenderId, category, description, isMandatory, createdAt]
+      properties:
+        id:
+          type: integer
+        tenderId:
+          type: integer
+        category:
+          type: string
+          enum: [technical, financial, compliance]
+        description:
+          type: string
+        extractedValue:
+          type: ["string", "null"]
+        isMandatory:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    CriterionUpdate:
+      type: object
+      properties:
+        description:
+          type: string
+        extractedValue:
+          type: string
+        isMandatory:
+          type: boolean
+        notes:
+          type: string
+        category:
+          type: string
+          enum: [technical, financial, compliance]
+
+    Bidder:
+      type: object
+      required: [id, tenderId, companyName, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        tenderId:
+          type: integer
+        companyName:
+          type: string
+        contactEmail:
+          type: ["string", "null"]
+        documentUrl:
+          type: ["string", "null"]
+        documentText:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, processing, eligible, not_eligible, needs_review]
+        overallScore:
+          type: ["number", "null"]
+        summary:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    BidderInput:
+      type: object
+      required: [companyName]
+      properties:
+        companyName:
+          type: string
+          minLength: 1
+        contactEmail:
+          type: string
+        documentUrl:
+          type: string
+        documentText:
+          type: string
+
+    Evaluation:
+      type: object
+      required: [id, bidderId, criterionId, outcome, createdAt]
+      properties:
+        id:
+          type: integer
+        bidderId:
+          type: integer
+        criterionId:
+          type: integer
+        criterionDescription:
+          type: ["string", "null"]
+        criterionCategory:
+          type: ["string", "null"]
+        outcome:
+          type: string
+          enum: [eligible, not_eligible, needs_review]
+        extractedValue:
+          type: ["string", "null"]
+        expectedValue:
+          type: ["string", "null"]
+        reasoning:
+          type: ["string", "null"]
+        confidenceScore:
+          type: ["number", "null"]
+        sourceDocument:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    TenderReport:
+      type: object
+      required: [tender, criteria, bidders]
+      properties:
+        tender:
+          $ref: "#/components/schemas/Tender"
+        criteria:
+          type: array
+          items:
+            $ref: "#/components/schemas/Criterion"
+        bidders:
+          type: array
+          items:
+            $ref: "#/components/schemas/BidderWithEvaluations"
+
+    BidderWithEvaluations:
+      type: object
+      required: [bidder, evaluations]
+      properties:
+        bidder:
+          $ref: "#/components/schemas/Bidder"
+        evaluations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Evaluation"
+
+    DashboardStats:
+      type: object
+      required: [totalTenders, activeTenders, completedEvaluations, totalBidders, eligibleCount, notEligibleCount, needsReviewCount]
+      properties:
+        totalTenders:
+          type: integer
+        activeTenders:
+          type: integer
+        completedEvaluations:
+          type: integer
+        totalBidders:
+          type: integer
+        eligibleCount:
+          type: integer
+        notEligibleCount:
+          type: integer
+        needsReviewCount:
+          type: integer
+
+    EvaluationSummary:
+      type: object
+      required: [byOutcome, byCategory]
+      properties:
+        byOutcome:
+          type: array
+          items:
+            $ref: "#/components/schemas/OutcomeCount"
+        byCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+
+    OutcomeCount:
+      type: object
+      required: [outcome, count]
+      properties:
+        outcome:
+          type: string
+        count:
+          type: integer
+
+    CategoryCount:
+      type: object
+      required: [category, eligibleCount, notEligibleCount, needsReviewCount]
+      properties:
+        category:
+          type: string
+        eligibleCount:
+          type: integer
+        notEligibleCount:
+          type: integer
+        needsReviewCount:
+          type: integer
